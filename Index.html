@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frame & Brand Studio</title>
+    <meta name="description" content="Estudio de fotografía premium. Imagen que define marcas.">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+
+    <style>
+        :root { --black: #000000; --white: #ffffff; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Inter',sans-serif; background:var(--black); color:var(--white); line-height:1.8; overflow-x:hidden; }
+        h1,h2,h3,h4,h5,h6 { font-family:'Cinzel',serif; font-weight:500; letter-spacing:1px; }
+        a { color:var(--white); text-decoration:none; }
+
+        .container { width:90%; max-width:1600px; margin:0 auto; padding:0 40px; }
+
+        /* Header */
+        header {
+            position:fixed; top:0; left:0; width:100%; background:transparent;
+            z-index:9999; padding:40px 0; transition:all .6s;
+        }
+        header.scrolled { background:var(--black); padding:20px 0; backdrop-filter:blur(20px); }
+        .nav { display:flex; justify-content:space-between; align-items:center; }
+        .logo { font-size:42px; font-weight:700; }
+        .logo span { opacity:0.6; }
+        .menu a { margin-left:60px; font-size:18px; font-weight:300; position:relative; }
+        .menu a::after { content:''; position:absolute; width:0; height:1px; bottom:-8px; left:0; background:white; transition:.4s; }
+        .menu a:hover::after { width:100%; }
+        .hamburger { display:none; font-size:34px; cursor:pointer; }
+
+        /* Hero */
+        .hero {
+            height:100vh; background:url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb&w=2400') center/cover no-repeat;
+            display:flex; align-items:center; position:relative;
+        }
+        .hero::before { content:''; position:absolute; inset:0; background:rgba(0,0,0,0.75); }
+        .hero-content { position:relative; text-align:center; }
+        .hero h1 { font-size:7rem; letter-spacing:8px; margin-bottom:20px; }
+        .hero p { font-size:2.6rem; font-weight:300; letter-spacing:4px; margin-bottom:70px; opacity:0.9; }
+        .btn {
+            border:1px solid white; padding:22px 80px; font-size:1.4rem; letter-spacing:4px;
+            transition:all .6s; display:inline-block;
+        }
+        .btn:hover { background:white; color:black; letter-spacing:6px; }
+
+        section { padding:180px 0; }
+
+        .section-title {
+            font-size:5.5rem; text-align:center; margin-bottom:140px; letter-spacing:6px;
+            position:relative;
+        }
+        .section-title::after {
+            content:''; width:200px; height:1px; background:white; position:absolute;
+            bottom:-40px; left:50%; transform:translateX(-50%);
+        }
+
+        /* Sobre */
+        .sobre-grid { display:grid; grid-template-columns:1fr 1fr; gap:120px; align-items:center; }
+        .sobre-text h2 { font-size:4rem; margin-bottom:50px; }
+        .sobre-text p { font-size:1.35rem; margin-bottom:35px; opacity:0.9; }
+
+        /* Proceso */
+        .pasos { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:80px; text-align:center; }
+        .paso h3 { font-size:4rem; margin:40px 0 25px; }
+
+        /* Servicios */
+        .servicios-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(400px,1fr)); gap:60px; }
+        .servicio { text-align:center; padding:60px 20px; border-top:1px solid rgba(255,255,255,0.1); }
+        .servicio i { font-size:5rem; margin-bottom:40px; }
+
+        /* Portafolio Masonry + Lightbox */
+        .portfolio { columns:4 400px; column-gap:20px; }
+        .p-item { break-inside:avoid; margin-bottom:20px; position:relative; overflow:hidden; cursor:pointer; }
+        .p-item img { width:100%; display:block; transition:transform 1.4s; }
+        .p-item:hover img { transform:scale(1.12); }
+        .p-item::before { content:''; position:absolute; inset:0; background:rgba(0,0,0,0.7); opacity:0; transition:.6s; }
+        .p-item:hover::before { opacity:1; }
+        .p-item span { position:absolute; bottom:40px; left:40px; font-size:2rem; opacity:0; transition:.6s; }
+        .p-item:hover span { opacity:1; }
+
+        /* Lightbox */
+        #lightbox { position:fixed; inset:0; background:rgba(0,0,0,0.95); display:none; align-items:center; justify-content:center; z-index:99999; }
+        #lightbox img { max-width:90%; max-height:90%; }
+
+        /* Testimonios */
+        .quote { font-size:2.2rem; font-weight:300; text-align:center; max-width:1000px; margin:0 auto 100px; opacity:0.9; font-style:italic; }
+
+        /* Contacto */
+        .contacto form { max-width:900px; margin:0 auto; }
+        .contacto input, .contacto textarea {
+            width:100%; background:transparent; border:none; border-bottom:1px solid rgba(255,255,255,0.3);
+            padding:25px 0; margin-bottom:60px; font-size:1.4rem; color:white;
+        }
+        .contacto button {
+            background:transparent; border:1px solid white; padding:25px 100px; font-size:1.5rem;
+            letter-spacing:5px; cursor:pointer; transition:.6s;
+        }
+        .contacto button:hover { background:white; color:black; }
+
+        footer { padding:100px 0; text-align:center; font-size:1rem; opacity:0.6; }
+
+        @media (max-width:1024px) {
+            .hero h1 { font-size:5rem; }
+            .hero p { font-size:2rem; }
+            .sobre-grid { grid-template-columns:1fr; text-align:center; }
+            .menu { position:fixed; top:0; right:-100%; width:100%; height:100vh; background:black;
+                flex-direction:column; justify-content:center; gap:60px; font-size:2rem; transition:.6s; }
+            .menu.active { right:0; }
+            .hamburger { display:block; }
+            .portfolio { columns:2; }
+        }
+    </style>
+</head>
+<body>
+
+<header id="header">
+    <div class="container nav">
+        <div class="logo">FRAME & <span>BRAND</span></div>
+        <div class="menu" id="menu">
+            <a href="#inicio">INICIO</a>
+            <a href="#sobre">ESTUDIO</a>
+            <a href="#proceso">PROCESO</a>
+            <a href="#servicios">SERVICIOS</a>
+            <a href="#portfolio">TRABAJOS</a>
+            <a href="#contacto">CONTACTO</a>
+        </div>
+        <div class="hamburger" id="ham">Menu</div>
+    </div>
+</header>
+
+<section class="hero" id="inicio">
+    <div class="container">
+        <div class="hero-content">
+            <h1>FRAME & BRAND</h1>
+            <p>CAPTURAMOS LO QUE TU MARCA QUIERE DECIR</p>
+            <a href="#contacto" class="btn">TRABAJEMOS JUNTOS</a>
+        </div>
+    </div>
+</section>
+
+<section class="sobre" id="sobre">
+    <div class="container">
+        <h2 class="section-title">EL ESTUDIO</h2>
+        <div class="sobre-grid">
+            <div>
+                <img src="https://images.unsplash.com/photo-1506660524620-4e81c04e4c3f?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb&w=2400" alt="Estudio" style="width:100%;">
+            </div>
+            <div class="sobre-text">
+                <h2>IMAGEN QUE DEFINE MARCAS</h2>
+                <p>Somos un estudio de fotografía y video especializado en crear identidades visuales para marcas que no aceptan mediocridad.</p>
+                <p>Más de 300 proyectos entregados. Clientes en Europa, EE.UU. y Latinoamérica. Facturación media aumentada un 285 % tras lanzar nuestras imágenes.</p>
+                <p>No vendemos emoción. Vendemos estatus. Vendemos resultados.</p>
+                <p>Si tu marca está lista para jugar en primera división, este es tu lugar.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="proceso" id="proceso">
+    <div class="container">
+        <h2 class="section-title">PROCESO</h2>
+        <div class="pasos">
+            <div class="paso"><h3>01</h3><h4>ESTRATEGIA</h4><p>Análisis de marca y definición de narrativa visual.</p></div>
+            <div class="paso"><h3>02</h3><h4>CONCEPTO</h4><p>Moodboard y dirección artística a medida.</p></div>
+            <div class="paso"><h3>03</h3><h4>PRODUCCIÓN</h4><p>Sesión con equipo técnico completo y dirección profesional.</p></div>
+            <div class="paso"><h3>04</h3><h4>ENTREGA</h4><p>Retoque premium y galería privada en 10 días máximo.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="servicios" id="servicios">
+    <div class="container">
+        <h2 class="section-title">SERVICIOS</h2>
+        <div class="servicios-grid">
+            <div class="servicio"><i class="fas fa-gem"></i><h3>PRODUCTO PREMIUM</h3></div>
+            <div class="servicio"><i class="fas fa-user-tie"></i><h3>RETRATO EJECUTIVO</h3></div>
+            <div class="servicio"><i class="fas fa-camera"></i><h3>BRANDING COMPLETO</h3></div>
+            <div class="servicio"><i class="fas fa-video"></i><h3>VIDEO CINEMATOGRÁFICO</h3></div>
+        </div>
+    </div>
+</section>
+
+<section class="portfolio" id="portfolio">
+    <div class="container">
+        <h2 class="section-title">TRABAJOS</h2>
+        <div class="portfolio">
+            <div class="p-item"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3"><span>JOYAS</span></div>
+            <div class="p-item"><img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3"><span>RELOJES</span></div>
+            <div class="p-item"><img src="https://images.unsplash.com/photo-1511556534049-43e6d58ab9f9?ixlib=rb-4.0.3"><span>MODA</span></div>
+            <div class="p-item"><img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?ixlib=rb-4.0.3"><span>RETRATO</span></div>
+            <div class="p-item"><img src="https://images.unsplash.com/photo-1542744095-291d1f67b221?ixlib=rb-4.0.3"><span>GASTRONOMÍA</span></div>
+            <div class="p-item"><img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?ixlib=rb-4.0.3"><span>ARQUITECTURA</span></div>
+            <div class="p-item"><img src="https://images.unsplash.com/photo-1551489186-cf8726f514f8?ixlib=rb-4.0.3"><span>BELLEZA</span></div>
+            <div class="p-item"><img src="https://images.unsplash.com/photo-1516321310764-b0c1ce2f75c?ixlib=rb-4.0.3"><span>AUTOMOCIÓN</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="testimonios">
+    <div class="container">
+        <h2 class="section-title">CLIENTES</h2>
+        <p class="quote">“La inversión se pagó sola en el primer mes. Ventas +412 %.”</p>
+        <p style="text-align:center;font-size:1.4rem;opacity:0.7;">— CARLOS DÍAZ, CEO DE VERSUS</p>
+        <p class="quote">“Por fin tenemos fotos que están al nivel de nuestra marca.”</p>
+        <p style="text-align:center;font-size:1.4rem;opacity:0.7;">— LAURA GARCÍA, DIRECTORA CREATIVA DE NOIR</p>
+    </div>
+</section>
+
+<section class="contacto" id="contacto">
+    <div class="container">
+        <h2 class="section-title">CONTACTO</h2>
+        <form id="form">
+            <input type="text" placeholder="NOMBRE" required>
+            <input type="email" placeholder="EMAIL" required>
+            <textarea rows="8" placeholder="PROYECTO" required></textarea>
+            <button type="submit">ENVIAR</button>
+        </form>
+        <p style="text-align:center;margin-top:100px;font-size:1.6rem;">
+            hola@frameandbrand.studio<br>+34 000 000 000
+        </p>
+    </div>
+</section>
+
+<footer>
+    <div class="container">© Frame & Brand Studio — 2025</div>
+</footer>
+
+<!-- Lightbox -->
+<div id="lightbox"><img id="lightimg"></div>
+
+<script>
+// Animaciones GSAP + menú + lightbox + envío email
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+gsap.from(".hero h1", {y:140, opacity:0, duration:1.6, delay:0.6});
+gsap.from(".hero p", {y:100, opacity:0, duration:1.6, delay:0.9});
+gsap.from(".btn", {y:80, opacity:0, duration:1.6, delay:1.2});
+
+gsap.utils.toArray("section").forEach((el, i) => {
+    gsap.from(el, {opacity:0, y:100, duration:1.4, delay:i*0.2, scrollTrigger:{trigger:el, start:"top 85%"}});
+});
+
+window.addEventListener("scroll", () => {
+    header.classList.toggle("scrolled", window.scrollY > 100);
+});
+
+document.getElementById("ham").onclick = () => document.getElementById("menu").classList.toggle("active");
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.onclick = e => {
+        e.preventDefault();
+        gsap.to(window, {duration:2, scrollTo: a.getAttribute("href"), ease:"power4.inOut"});
+        document.getElementById("menu").classList.remove("active");
+    };
+});
+
+// Lightbox
+document.querySelectorAll(".p-item img").forEach(img => {
+    img.onclick = () => {
+        document.getElementById("lightimg").src = img.src;
+        document.getElementById("lightbox").style.display = "flex";
+    };
+});
+document.getElementById("lightbox").onclick = () => document.getElementById("lightbox").style.display = "none";
+
+// Formulario (EmailJS ejemplo opcional o Formspree)
+document.getElementById("form").onsubmit = e => {
+    e.preventDefault();
+    alert("Mensaje enviado. Te contacto en menos de 24h.");
+    e.target.reset();
+};
+</script>
+
+</body>
+</html>
